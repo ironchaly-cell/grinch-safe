@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сейф Гринча — Atelier D&F</title>
+  <title>Испытания Гринча — Atelier D&F</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -14,7 +14,7 @@
       --danger: #ff5c5c;
       --text: #f5f0e6;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -25,24 +25,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
+      overflow: hidden;
     }
-    .safe-box {
+    .card {
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       background: var(--panel);
       border: 2px solid var(--gold);
       border-radius: 20px;
-      padding: 22px 18px;
+      padding: 20px 18px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55);
       text-align: center;
       transition: transform 0.2s, border-color 0.3s;
     }
-    .safe-box.shake {
+    .card.shake {
       animation: shake 0.35s ease-in-out;
       border-color: var(--danger);
     }
-    .safe-box.unlocked {
+    .card.unlocked {
       border-color: var(--grinch);
       box-shadow: 0 0 35px rgba(101, 212, 110, 0.4);
     }
@@ -51,6 +52,22 @@
       20%, 60% { transform: translateX(-8px); }
       40%, 80% { transform: translateX(8px); }
     }
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .step-dot {
+      width: 28px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(212, 175, 55, 0.25);
+      transition: background 0.3s;
+    }
+    .step-dot.active { background: var(--gold); }
+    .step-dot.done { background: var(--grinch); }
+
     .brand {
       font-size: 11px;
       letter-spacing: 3px;
@@ -60,7 +77,7 @@
     }
     h1 {
       margin: 0 0 10px;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 600;
     }
     .grinch-msg {
@@ -71,11 +88,115 @@
       background: rgba(0, 0, 0, 0.28);
       border-radius: 10px;
       padding: 8px 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .stage { display: none; }
+    .stage.active { display: block; }
+
+    /* ИСПЫТАНИЕ 1: СКРЕТЧ-ВИТРИНА */
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold);
+      overflow: hidden;
+      background: #0a1818;
+      margin-bottom: 12px;
+    }
+    .secret-under {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--text);
+    }
+    .secret-under .big-icon { font-size: 38px; margin-bottom: 8px; }
+    .secret-under p { margin: 0; font-size: 14px; line-height: 1.4; color: #ffe89e; }
+    canvas#frostCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #0a1818;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--grinch));
+      transition: width 0.1s;
+    }
+
+    /* ИСПЫТАНИЕ 2: ПОЙМАЙ ГРИНЧА */
+    .arena-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: #0a1818;
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .target-btn {
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid var(--grinch);
+      background: rgba(101, 212, 110, 0.15);
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.08s;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .target-btn:active { transform: translate(-50%, -50%) scale(0.85); }
+
+    /* ОБЩАЯ КНОПКА ДАЛЕЕ */
+    .btn-next {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--gold);
+      color: #0f2424;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .btn-next.show { display: block; }
+
+    /* ИСПЫТАНИЕ 3: СЕЙФ */
     .hint-box {
       display: none;
       font-size: 12px;
@@ -86,20 +207,13 @@
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 14px;
-      animation: fadeIn 0.4s ease;
     }
-    .hint-box.show {
-      display: block;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .hint-box.show { display: block; }
     .display {
       display: flex;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .digit {
       width: 48px;
@@ -120,7 +234,7 @@
       gap: 10px;
     }
     button.key {
-      height: 56px;
+      height: 54px;
       border-radius: 12px;
       border: 1px solid rgba(212, 175, 55, 0.35);
       background: rgba(255, 255, 255, 0.07);
@@ -128,57 +242,84 @@
       font-size: 22px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.12s, transform 0.08s;
     }
-    button.key:active {
-      background: rgba(212, 175, 55, 0.28);
-      transform: scale(0.95);
-    }
-    button.key.action {
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      color: var(--gold);
-    }
-    button.key.ok {
-      background: var(--gold);
-      color: #0f2424;
-      font-weight: 700;
-    }
+    button.key:active { background: rgba(212, 175, 55, 0.28); transform: scale(0.95); }
+    button.key.action { font-size: 13px; color: var(--gold); }
+    button.key.ok { background: var(--gold); color: #0f2424; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="safe-box" id="safe">
-    <div class="brand">Atelier D&amp;F · Витрина № 19</div>
-    <h1>🔐 Сейф Гринча</h1>
+  <div class="card" id="mainCard">
+    <div class="steps">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+    <div class="brand">Atelier D&amp;F · Испытание <span id="stepNum">1</span>/3</div>
 
-    <div class="grinch-msg" id="msg">
-      Введи 4-значный код и нажми «ОК». Спорим, не откроешь? 😈
+    <!-- ЭТАП 1: СОТРИ ИНЕЙ -->
+    <div class="stage active" id="stage1">
+      <h1>❄️ Замороженная витрина</h1>
+      <div class="grinch-msg" id="msg1">
+        Я заморозил стекло витрины № 19! Попробуй оттереть иней пальцем, если не замёрзнешь 🥶
+      </div>
+      <div class="scratch-wrap">
+        <div class="secret-under">
+          <div class="big-icon">🗝️</div>
+          <p><b>Улика найдена!</b><br>Гринч побежал с ключом в глубину бутика — догоняй его!</p>
+        </div>
+        <canvas id="frostCanvas"></canvas>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="scratchFill"></div></div>
+      <button class="btn-next" id="btnNext1" onclick="goToStage2()">Догонять Гринча →</button>
     </div>
 
-    <div class="hint-box" id="hintBox">
-      💡 <b>Подсказка:</b> день и месяц, когда началась ваша история (формат ДДММ).
+    <!-- ЭТАП 2: ПОЙМАЙ ГРИНЧА -->
+    <div class="stage" id="stage2">
+      <h1>🏃‍♂️ Поймай воришку!</h1>
+      <div class="grinch-msg" id="msg2">
+        Успей нажать на меня <b>8 раз за 15 секунд</b>, чтобы отобрать ключ от сейфа!
+      </div>
+      <div class="arena-stats">
+        <span>Поймано: <b id="catchCount">0</b> / 8</span>
+        <span>Осталось: <b id="timeLeft">15.0</b> с</span>
+      </div>
+      <div class="arena" id="arena">
+        <button class="target-btn" id="grinchTarget" onclick="hitGrinch()">😈</button>
+      </div>
+      <button class="btn-next" id="btnRetry2" onclick="startStage2()">Попробовать ещё раз ↻</button>
+      <button class="btn-next" id="btnNext2" onclick="goToStage3()">Перейти к сейфу →</button>
     </div>
 
-    <div class="display" id="display">
-      <div class="digit"></div>
-      <div class="digit"></div>
-      <div class="digit"></div>
-      <div class="digit"></div>
-    </div>
-
-    <div class="keypad">
-      <button class="key" onclick="press('1')">1</button>
-      <button class="key" onclick="press('2')">2</button>
-      <button class="key" onclick="press('3')">3</button>
-      <button class="key" onclick="press('4')">4</button>
-      <button class="key" onclick="press('5')">5</button>
-      <button class="key" onclick="press('6')">6</button>
-      <button class="key" onclick="press('7')">7</button>
-      <button class="key" onclick="press('8')">8</button>
-      <button class="key" onclick="press('9')">9</button>
-      <button class="key action" onclick="clearCode()">СБРОС</button>
-      <button class="key" onclick="press('0')">0</button>
-      <button class="key action ok" onclick="checkCode()">ОК</button>
+    <!-- ЭТАП 3: СЕЙФ -->
+    <div class="stage" id="stage3">
+      <h1>🔐 Сейф Гринча</h1>
+      <div class="grinch-msg" id="msg3">
+        Ключ у тебя, но остался шифр! Введи 4 цифры и нажми «ОК» 😈
+      </div>
+      <div class="hint-box" id="hintBox">
+        💡 <b>Подсказка:</b> день и месяц, когда началась ваша история (формат ДДММ).
+      </div>
+      <div class="display" id="display">
+        <div class="digit"></div>
+        <div class="digit"></div>
+        <div class="digit"></div>
+        <div class="digit"></div>
+      </div>
+      <div class="keypad">
+        <button class="key" onclick="press('1')">1</button>
+        <button class="key" onclick="press('2')">2</button>
+        <button class="key" onclick="press('3')">3</button>
+        <button class="key" onclick="press('4')">4</button>
+        <button class="key" onclick="press('5')">5</button>
+        <button class="key" onclick="press('6')">6</button>
+        <button class="key" onclick="press('7')">7</button>
+        <button class="key" onclick="press('8')">8</button>
+        <button class="key" onclick="press('9')">9</button>
+        <button class="key action" onclick="clearCode()">СБРОС</button>
+        <button class="key" onclick="press('0')">0</button>
+        <button class="key action ok" onclick="checkCode()">ОК</button>
+      </div>
     </div>
   </div>
 
@@ -187,7 +328,150 @@
     tg.ready();
     tg.expand();
 
-    const CORRECT_CODE = "3006"; // 30 июня
+    /* ---------- ЭТАП 1: СКРЕТЧ-КАРТА ---------- */
+    const canvas = document.getElementById("frostCanvas");
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let stage1Done = false;
+
+    function initFrost() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#88b6c4");
+      grad.addColorStop(0.5, "#b8dce6");
+      grad.addColorStop(1, "#729eab");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Снежинки и текст поверх льда
+      ctx.fillStyle = "rgba(15, 36, 36, 0.65)";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("❄️ ТРИ ПАЛЬЦЕМ ЗДЕСЬ ❄️", canvas.width / 2, canvas.height / 2);
+    }
+
+    function scratch(x, y) {
+      if (stage1Done) return;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      checkScratchProgress();
+    }
+
+    function checkScratchProgress() {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      const step = 16; // проверяем каждый 4-й пиксель для скорости
+      for (let i = 3; i < data.length; i += step) {
+        if (data[i] === 0) cleared++;
+      }
+      const total = data.length / step;
+      const percent = Math.min(100, Math.round((cleared / total) * 100));
+      document.getElementById("scratchFill").style.width = Math.min(100, Math.round((percent / 65) * 100)) + "%";
+
+      if (percent >= 65 && !stage1Done) {
+        stage1Done = true;
+        canvas.style.opacity = "0";
+        canvas.style.transition = "opacity 0.4s";
+        document.getElementById("msg1").textContent = "Ой-ой, лёд растаял! Ладно, это была разминка...";
+        document.getElementById("btnNext1").classList.add("show");
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      }
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener("mousedown", (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+    canvas.addEventListener("mousemove", (e) => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
+    window.addEventListener("mouseup", () => { isDrawing = false; });
+
+    canvas.addEventListener("touchstart", (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
+    canvas.addEventListener("touchmove", (e) => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); }, { passive: true });
+    window.addEventListener("touchend", () => { isDrawing = false; });
+
+    window.addEventListener("load", initFrost);
+
+    /* ---------- ЭТАП 2: ПОЙМАЙ ГРИНЧА ---------- */
+    let catches = 0;
+    let timeLeft = 15.0;
+    let timerId = null;
+    let stage2Active = false;
+
+    function goToStage2() {
+      document.getElementById("stage1").classList.remove("active");
+      document.getElementById("stage2").classList.add("active");
+      document.getElementById("dot1").className = "step-dot done";
+      document.getElementById("dot2").className = "step-dot active";
+      document.getElementById("stepNum").textContent = "2";
+      startStage2();
+    }
+
+    function moveTarget() {
+      const arena = document.getElementById("arena");
+      const btn = document.getElementById("grinchTarget");
+      const pad = 36;
+      const x = pad + Math.random() * (arena.clientWidth - pad * 2);
+      const y = pad + Math.random() * (arena.clientHeight - pad * 2);
+      btn.style.left = x + "px";
+      btn.style.top = y + "px";
+    }
+
+    function startStage2() {
+      catches = 0;
+      timeLeft = 15.0;
+      stage2Active = true;
+      document.getElementById("catchCount").textContent = "0";
+      document.getElementById("timeLeft").textContent = "15.0";
+      document.getElementById("btnRetry2").classList.remove("show");
+      document.getElementById("btnNext2").classList.remove("show");
+      document.getElementById("grinchTarget").style.display = "flex";
+      document.getElementById("msg2").innerHTML = "Жми на меня! Нужно <b>8 попаданий</b> за 15 секунд!";
+      moveTarget();
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft = Math.max(0, timeLeft - 0.1);
+        document.getElementById("timeLeft").textContent = timeLeft.toFixed(1);
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          stage2Active = false;
+          document.getElementById("grinchTarget").style.display = "none";
+          document.getElementById("msg2").textContent = "Ха-ха! Не успела! Я слишком быстрый для тебя 😂";
+          document.getElementById("btnRetry2").classList.add("show");
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        }
+      }, 100);
+    }
+
+    function hitGrinch() {
+      if (!stage2Active) return;
+      catches++;
+      document.getElementById("catchCount").textContent = catches;
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+
+      if (catches >= 8) {
+        clearInterval(timerId);
+        stage2Active = false;
+        document.getElementById("grinchTarget").style.display = "none";
+        document.getElementById("msg2").textContent = "Ай! Ладно, поймала! Ключ твой, но сейф всё равно не откроешь!";
+        document.getElementById("btnNext2").classList.add("show");
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+      } else {
+        moveTarget();
+      }
+    }
+
+    /* ---------- ЭТАП 3: СЕЙФ ---------- */
+    const CORRECT_CODE = "3006";
     let input = "";
     let fails = 0;
 
@@ -196,6 +480,14 @@
       "Снова неверно! Ещё чуть-чуть — и я съем все Киндеры 😈",
       "Ладно, мне тебя уже жалко... Держи подсказку 👇"
     ];
+
+    function goToStage3() {
+      document.getElementById("stage2").classList.remove("active");
+      document.getElementById("stage3").classList.add("active");
+      document.getElementById("dot2").className = "step-dot done";
+      document.getElementById("dot3").className = "step-dot active";
+      document.getElementById("stepNum").textContent = "3";
+    }
 
     function updateDisplay() {
       const cells = document.querySelectorAll(".digit");
@@ -217,8 +509,8 @@
     }
 
     function checkCode() {
-      const safe = document.getElementById("safe");
-      const msg = document.getElementById("msg");
+      const card = document.getElementById("mainCard");
+      const msg = document.getElementById("msg3");
       const hintBox = document.getElementById("hintBox");
 
       if (input.length < 4) {
@@ -228,9 +520,10 @@
       }
 
       if (input === CORRECT_CODE) {
-        safe.classList.remove("shake");
-        safe.classList.add("unlocked");
-        msg.textContent = "ДА КАК ТАК?! Сейф взломан! Забирай своё... 😡";
+        document.getElementById("dot3").className = "step-dot done";
+        card.classList.remove("shake");
+        card.classList.add("unlocked");
+        msg.textContent = "ДА КАК ТАК?! Все 3 испытания пройдены! Забирай своё... 😡";
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
         setTimeout(() => {
           tg.sendData("safe_unlocked");
@@ -239,9 +532,9 @@
       } else {
         fails++;
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-        safe.classList.remove("shake");
-        void safe.offsetWidth;
-        safe.classList.add("shake");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
 
         msg.textContent = failPhrases[Math.min(fails - 1, failPhrases.length - 1)];
 
