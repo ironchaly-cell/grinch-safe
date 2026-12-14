@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Сейф Гринча — Atelier D&F</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f2424;
+      --panel: rgba(22, 51, 51, 0.88);
+      --gold: #d4af37;
+      --grinch: #65d46e;
+      --danger: #ff5c5c;
+      --text: #f5f0e6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b3d3d, var(--bg));
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Фоновый слой для Гринча */
+    .bg-grinch {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 0;
+    }
+    .bg-grinch.visible {
+      opacity: 0.45;
+    }
+    /* Тёмная виньетка поверх фона, чтобы текст не терялся */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(10, 24, 24, 0.35), rgba(10, 24, 24, 0.85));
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .safe-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 340px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      transition: transform 0.2s, border-color 0.3s;
+    }
+    .safe-box.shake {
+      animation: shake 0.35s ease-in-out;
+      border-color: var(--danger);
+    }
+    .safe-box.unlocked {
+      border-color: var(--grinch);
+      box-shadow: 0 0 35px rgba(101, 212, 110, 0.45);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .brand {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .grinch-msg {
+      min-height: 44px;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--grinch);
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint-box {
+      display: none;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #ffe89e;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px dashed var(--gold);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      animation: fadeIn 0.4s ease;
+    }
+    .hint-box.show {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .display {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .digit {
+      width: 48px;
+      height: 54px;
+      background: rgba(10, 24, 24, 0.9);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 10px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    button.key {
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s;
+    }
+    button.key:active {
+      background: rgba(212, 175, 55, 0.28);
+      transform: scale(0.95);
+    }
+    button.key.action {
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+    }
+    button.key.ok {
+      background: var(--gold);
+      color: #0f2424;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grinch" id="bgGrinch"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="safe-box" id="safe">
+    <div class="brand">Atelier D&amp;F · Витрина № 19</div>
+    <h1>🔐 Сейф Гринча</h1>
+
+    <div class="grinch-msg" id="msg">
+      Попробуй угадать 4-значный код. Спорим, не откроешь? 😈
+    </div>
+
+    <div class="hint-box" id="hintBox">
+      💡 <b>Подсказка:</b> день и месяц, когда началась ваша история (формат ДДММ).
+    </div>
+
+    <div class="display" id="display">
+      <div class="digit"></div>
+      <div class="digit"></div>
+      <div class="digit"></div>
+      <div class="digit"></div>
+    </div>
+
+    <div class="keypad">
+      <button class="key" onclick="press('1')">1</button>
+      <button class="key" onclick="press('2')">2</button>
+      <button class="key" onclick="press('3')">3</button>
+      <button class="key" onclick="press('4')">4</button>
+      <button class="key" onclick="press('5')">5</button>
+      <button class="key" onclick="press('6')">6</button>
+      <button class="key" onclick="press('7')">7</button>
+      <button class="key" onclick="press('8')">8</button>
+      <button class="key" onclick="press('9')">9</button>
+      <button class="key action" onclick="clearCode()">СБРОС</button>
+      <button class="key" onclick="press('0')">0</button>
+      <button class="key action ok" onclick="checkCode()">ОК</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const CORRECT_CODE = "3006"; // 30 июня
+
+    // Положи эти две картинки (или .gif) в ту же папку на GitHub, что и index.html
+    const IMG_LAUGH = "grinch-laugh.jpg";
+    const IMG_ANGRY = "grinch-angry.jpg";
+
+    let input = "";
+    let fails = 0;
+
+    const failPhrases = [
+      "Ха-ха! Мимо! Даже близко не подошла 😂",
+      "Снова неверно! Ещё чуть-чуть — и я съем все Киндеры 😈",
+      "Ладно, мне тебя уже жалко... Держи подсказку 👇"
+    ];
+
+    function setBg(imageUrl) {
+      const bg = document.getElementById("bgGrinch");
+      bg.style.backgroundImage = `url('${imageUrl}')`;
+      bg.classList.add("visible");
+    }
+
+    function updateDisplay() {
+      const cells = document.querySelectorAll(".digit");
+      cells.forEach((cell, i) => {
+        cell.textContent = input[i] ? input[i] : "";
+      });
+    }
+
+    function press(num) {
+      if (input.length >= 4) return;
+      input += num;
+      updateDisplay();
+      if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+      if (input.length === 4) setTimeout(checkCode, 200);
+    }
+
+    function clearCode() {
+      input = "";
+      updateDisplay();
+    }
+
+    function checkCode() {
+      const safe = document.getElementById("safe");
+      const msg = document.getElementById("msg");
+      const hintBox = document.getElementById("hintBox");
+
+      if (input === CORRECT_CODE) {
+        setBg(IMG_ANGRY);
+        safe.classList.remove("shake");
+        safe.classList.add("unlocked");
+        msg.textContent = "ДА КАК ТАК?! Сейф взломан! Забирай своё... 😡";
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        setTimeout(() => {
+          tg.sendData("safe_unlocked");
+          tg.close();
+        }, 1800);
+      } else {
+        fails++;
+        setBg(IMG_LAUGH);
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+        safe.classList.remove("shake");
+        void safe.offsetWidth;
+        safe.classList.add("shake");
+
+        msg.textContent = failPhrases[Math.min(fails - 1, failPhrases.length - 1)];
+
+        // Подсказка вылезает ровно после 3-й ошибки
+        if (fails >= 3) {
+          hintBox.classList.add("show");
+        }
+
+        input = "";
+        updateDisplay();
+      }
+    }
+  </script>
+</body>
+</html>
